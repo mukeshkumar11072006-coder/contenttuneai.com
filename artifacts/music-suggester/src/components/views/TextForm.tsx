@@ -1,34 +1,24 @@
 import { useState } from "react";
 import { GlassCard, PremiumTextarea, GradientButton } from "@/components/ui/premium";
-import { useGetTextSuggestions } from "@workspace/api-client-react";
 import { ResultsDisplay } from "./ResultsDisplay";
-import { Loader2, Type } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { Type } from "lucide-react";
+import { getTextSuggestions, type SuggestionResponse } from "@/lib/suggestions";
 
 export function TextForm() {
   const [content, setContent] = useState("");
   const [language, setLanguage] = useState("Hindi");
-  const { toast } = useToast();
-
-  const { mutate, data, isPending } = useGetTextSuggestions({
-    mutation: {
-      onError: (error) => {
-        toast({
-          title: "Analysis Failed",
-          description: "Could not generate suggestions. Please try again.",
-          variant: "destructive"
-        });
-      }
-    }
-  });
+  const [data, setData] = useState<SuggestionResponse | null>(null);
+  const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!content.trim()) {
-      toast({ title: "Input Required", description: "Please enter some text to analyze." });
+      setError("कृपया कुछ text डालें / Please enter some content.");
       return;
     }
-    mutate({ data: { content, language } });
+    setError("");
+    const result = getTextSuggestions(content, language);
+    setData(result);
   };
 
   return (
@@ -37,46 +27,39 @@ export function TextForm() {
         <div className="mb-6">
           <h2 className="text-2xl font-display font-bold flex items-center">
             <Type className="w-6 h-6 mr-3 text-primary" />
-            Analyze Text Content
+            Text Content के लिए Music खोजें
           </h2>
-          <p className="text-muted-foreground mt-2">Paste your blog post, script, or story. We'll find the perfect soundtrack.</p>
+          <p className="text-muted-foreground mt-2">अपना blog post, script, caption या कोई भी text paste करें। Songs और Music अलग-अलग मिलेंगे।</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-white/80">Your Content</label>
-            <PremiumTextarea 
+            <label className="text-sm font-medium text-white/80">आपका Content (Hindi / English / Hinglish)</label>
+            <PremiumTextarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="E.g. The journey of a thousand miles begins with a single step. Today, I'm embarking on..."
+              placeholder="यहाँ अपना content paste करें... E.g. आज का दिन बहुत खास था, हम सब मिलकर celebrate कर रहे थे..."
               className="h-40"
             />
+            {error && <p className="text-red-400 text-sm">{error}</p>}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 items-end">
             <div className="space-y-2 w-full sm:w-48">
-              <label className="text-sm font-medium text-white/80">Language focus</label>
-              <select 
+              <label className="text-sm font-medium text-white/80">Language Focus</label>
+              <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
                 className="flex h-12 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2 text-sm text-foreground focus:border-primary/50 focus:ring-4 focus:ring-primary/20 backdrop-blur-sm transition-all outline-none"
               >
-                <option value="Hindi" className="bg-card">Hindi</option>
+                <option value="Hindi" className="bg-card">हिंदी (Hindi)</option>
                 <option value="English" className="bg-card">English</option>
-                <option value="Mixed" className="bg-card">Mixed (Hinglish)</option>
+                <option value="Mixed" className="bg-card">Hinglish (Mixed)</option>
               </select>
             </div>
-            
-            <GradientButton 
-              type="submit" 
-              disabled={isPending}
-              className="w-full sm:w-auto sm:ml-auto"
-            >
-              {isPending ? (
-                <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Analyzing...</>
-              ) : (
-                "Discover Music"
-              )}
+
+            <GradientButton type="submit" className="w-full sm:w-auto sm:ml-auto">
+              Music सुझाएं ✨
             </GradientButton>
           </div>
         </form>
