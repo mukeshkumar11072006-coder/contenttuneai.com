@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Content Music Suggester API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: suggestions
+    description: Music and song suggestions
 paths:
   /healthz:
     get:
@@ -24,6 +25,83 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /suggestions/text:
+    post:
+      operationId: getTextSuggestions
+      tags: [suggestions]
+      summary: Get music suggestions for text content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TextSuggestionRequest"
+      responses:
+        "200":
+          description: Music and song suggestions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestionResponse"
+
+  /suggestions/photo:
+    post:
+      operationId: getPhotoSuggestions
+      tags: [suggestions]
+      summary: Get music suggestions for photo content/caption
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhotoSuggestionRequest"
+      responses:
+        "200":
+          description: Music and song suggestions for photo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestionResponse"
+
+  /suggestions/video:
+    post:
+      operationId: getVideoSuggestions
+      tags: [suggestions]
+      summary: Get background music suggestions for video
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoSuggestionRequest"
+      responses:
+        "200":
+          description: Background music suggestions for video
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoSuggestionResponse"
+
+  /suggestions/trending:
+    get:
+      operationId: getTrending
+      tags: [suggestions]
+      summary: Get trending songs, music and topics
+      parameters:
+        - name: topic
+          in: query
+          schema:
+            type: string
+          description: Optional topic to filter trending content
+      responses:
+        "200":
+          description: Trending content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrendingResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +112,201 @@ components:
       required:
         - status
 
+    TextSuggestionRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          description: The text content to analyze
+        language:
+          type: string
+          description: Language of the content (e.g., Hindi, English)
+          default: Hindi
+      required:
+        - content
+
+    PhotoSuggestionRequest:
+      type: object
+      properties:
+        caption:
+          type: string
+          description: Photo caption or text description
+        mood:
+          type: string
+          description: Photo mood (e.g., happy, sad, romantic, festive)
+        language:
+          type: string
+          default: Hindi
+      required:
+        - caption
+
+    VideoSuggestionRequest:
+      type: object
+      properties:
+        topic:
+          type: string
+          description: Video topic or description
+        durationMinutes:
+          type: number
+          description: Video duration in minutes (1-15)
+          minimum: 1
+          maximum: 15
+        language:
+          type: string
+          default: Hindi
+      required:
+        - topic
+        - durationMinutes
+
+    SongItem:
+      type: object
+      properties:
+        title:
+          type: string
+        artist:
+          type: string
+        mood:
+          type: string
+        reason:
+          type: string
+        youtubeSearch:
+          type: string
+      required:
+        - title
+        - artist
+        - mood
+        - reason
+        - youtubeSearch
+
+    MusicItem:
+      type: object
+      properties:
+        title:
+          type: string
+        genre:
+          type: string
+        mood:
+          type: string
+        bpm:
+          type: string
+        reason:
+          type: string
+        youtubeSearch:
+          type: string
+      required:
+        - title
+        - genre
+        - mood
+        - bpm
+        - reason
+        - youtubeSearch
+
+    SuggestionResponse:
+      type: object
+      properties:
+        detectedMood:
+          type: string
+        detectedTopic:
+          type: string
+        songs:
+          type: array
+          items:
+            $ref: "#/components/schemas/SongItem"
+        music:
+          type: array
+          items:
+            $ref: "#/components/schemas/MusicItem"
+        relatedTopics:
+          type: array
+          items:
+            type: string
+      required:
+        - detectedMood
+        - detectedTopic
+        - songs
+        - music
+        - relatedTopics
+
+    VideoMusicItem:
+      type: object
+      properties:
+        title:
+          type: string
+        genre:
+          type: string
+        mood:
+          type: string
+        duration:
+          type: string
+        bpm:
+          type: string
+        suitableFor:
+          type: string
+        youtubeSearch:
+          type: string
+      required:
+        - title
+        - genre
+        - mood
+        - duration
+        - bpm
+        - suitableFor
+        - youtubeSearch
+
+    VideoSuggestionResponse:
+      type: object
+      properties:
+        detectedMood:
+          type: string
+        durationCategory:
+          type: string
+        backgroundMusic:
+          type: array
+          items:
+            $ref: "#/components/schemas/VideoMusicItem"
+        relatedTopics:
+          type: array
+          items:
+            type: string
+      required:
+        - detectedMood
+        - durationCategory
+        - backgroundMusic
+        - relatedTopics
+
+    TrendingItem:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        platform:
+          type: string
+        description:
+          type: string
+      required:
+        - title
+        - category
+        - platform
+        - description
+
+    TrendingResponse:
+      type: object
+      properties:
+        trendingSongs:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendingItem"
+        trendingMusic:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendingItem"
+        trendingTopics:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendingItem"
+      required:
+        - trendingSongs
+        - trendingMusic
+        - trendingTopics

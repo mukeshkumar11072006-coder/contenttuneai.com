@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "For fluid, premium page transitions and staggered list animations"
+  "clsx": "For conditional class merging"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "lucide-react": "For beautiful crisp icons"
+
+images:
+  - path: "artifacts/music-suggester/public/images/hero-bg.png"
+    description: "Abstract vibrant neon soundwaves and audio spectrum on deep dark background with soft purple, pink, and cyan glowing light leaks, 4k resolution, highly detailed"
+    aspect_ratio: "16:9"
+  - path: "artifacts/music-suggester/public/images/logo-icon.png"
+    description: "Minimalist glowing neon music note logo mark, futuristic, 3d glassmorphism on dark transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - "The app uses React Query hooks exported from @workspace/api-client-react"
+  - "Forms use controlled React state for simplicity"
+  - "Custom UI overrides added to ensure premium dark-mode aesthetic with glassmorphism"
